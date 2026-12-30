@@ -2,7 +2,8 @@
    All apps on tobi375.github.io share one cache storage, so every cache name here starts
    with "listenwerk-" and only those caches are ever deleted.
    When you change any file, raise VERSION so phones pick up the new version. */
-const VERSION = 'v1';
+const VERSION = 'v2';
+const withTimeout = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(() => r(undefined), ms))]); // schwaches Netz blockiert nichts
 const CACHE = 'listenwerk-' + VERSION;
 const FONT_CACHE = 'listenwerk-fonts-v1';
 const CORE = ['./', './index.html', './manifest.json', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
@@ -39,7 +40,7 @@ self.addEventListener('fetch', (event) => {
         return r;
       }).catch(() => hit || Response.error());
       if (hit) { event.waitUntil(net.catch(() => {})); return hit; }
-      return net;
+      return withTimeout(net, 2500).then((r) => r || Response.error());
     }));
     return;
   }
